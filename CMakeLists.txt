@@ -1,0 +1,54 @@
+cmake_minimum_required(VERSION 3.24)
+project(cachyos-setup VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+option(CS_STATIC_RUNTIME "Link libstdc++/libgcc statically" ON)
+
+include(FetchContent)
+
+# Header-only deps: use the system copy if present, otherwise download.
+FetchContent_Declare(tomlplusplus
+  URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
+  FIND_PACKAGE_ARGS)
+FetchContent_Declare(CLI11
+  URL https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.5.0.tar.gz
+  FIND_PACKAGE_ARGS)
+
+# FTXUI is always built statically so the binary has no runtime deps.
+set(FTXUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(FTXUI_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(FTXUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(FTXUI_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(ftxui
+  URL https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v6.1.9.tar.gz)
+
+FetchContent_MakeAvailable(tomlplusplus CLI11 ftxui)
+
+add_executable(cachyos-setup
+  src/main.cpp
+  src/util.cpp
+  src/config.cpp
+  src/system.cpp
+  src/firewall.cpp
+  src/ui.cpp
+  src/apply.cpp
+  src/commands.cpp)
+
+target_compile_definitions(cachyos-setup PRIVATE CS_VERSION="${PROJECT_VERSION}")
+target_compile_options(cachyos-setup PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(cachyos-setup PRIVATE
+  tomlplusplus::tomlplusplus
+  CLI11::CLI11
+  ftxui::component ftxui::dom ftxui::screen)
+
+if(CS_STATIC_RUNTIME)
+  target_link_options(cachyos-setup PRIVATE -static-libstdc++ -static-libgcc)
+endif()
+
+install(TARGETS cachyos-setup RUNTIME DESTINATION bin)

@@ -12,10 +12,10 @@ option(CS_STATIC_RUNTIME "Link libstdc++/libgcc statically" ON)
 
 include(FetchContent)
 
-# Header-only deps: use the system copy if present, otherwise download.
+# Always the header-only toml++: Arch's package is a shared library the
+# binary would then need at runtime on machines that don't have it.
 FetchContent_Declare(tomlplusplus
-  URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
-  FIND_PACKAGE_ARGS)
+  URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz)
 FetchContent_Declare(CLI11
   URL https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.5.0.tar.gz
   FIND_PACKAGE_ARGS)

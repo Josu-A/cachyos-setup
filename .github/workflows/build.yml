@@ -17,7 +17,7 @@ jobs:
     container: archlinux:base-devel
     steps:
       - name: Install build tools
-        run: pacman -Syu --noconfirm --needed cmake ninja git tomlplusplus
+        run: pacman -Syu --noconfirm --needed cmake ninja git
 
       - uses: actions/checkout@v4
 
@@ -27,6 +27,8 @@ jobs:
           cmake --build build
           strip build/cachyos-setup
           ./build/cachyos-setup --version
+          # must run on a fresh CachyOS: only glibc may be linked dynamically
+          ! ldd build/cachyos-setup | grep -vE 'linux-vdso|libc\.so|libm\.so|ld-linux'
 
       - uses: actions/upload-artifact@v4
         with:

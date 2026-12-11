@@ -1,0 +1,19 @@
+[user]
+    name = Josu-A
+    email = aginagajosu@gmail.com
+	signingkey = /home/josu/.ssh/aginagajosu-github-sign.pub
+[core]
+    autocrlf = input
+	excludesFile = /home/josu/.config/git/ignore
+[init]
+    defaultBranch = main
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential

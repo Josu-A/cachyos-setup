@@ -1,0 +1,9 @@
+[Unit]
+Description=Steam config backup
+BindsTo=mnt-hdd.mount
+After=mnt-hdd.mount
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/steam-backup.sh
+KillMode=process

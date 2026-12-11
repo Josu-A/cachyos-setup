@@ -1,0 +1,11 @@
+[AC][Display]
+DimDisplayIdleTimeoutSec=120
+TurnOffDisplayIdleTimeoutSec=300
+
+[Activities][12148271-88fa-409a-9f10-0aed95afd32f]
+InhibitScreenManagement=false
+InhibitSuspend=false
+
+[Activities][79ff9499-d2d9-4763-83cd-e08d532cb3b6]
+InhibitScreenManagement=false
+InhibitSuspend=false

@@ -1,0 +1,24 @@
+[Presets]
+lastLoadedOutputPreset=HyperX Cloud Flight
+
+[StreamInputs]
+inputDevice=alsa_input.usb-Kingston_Technology_Company_HyperX_Cloud_Flight_Wireless-00.mono-fallback
+visiblePage=pluginsPage
+
+[StreamOutputs]
+mostUsedPresets=HyperX Cloud Flight
+outputDevice=alsa_output.usb-Kingston_Technology_Company_HyperX_Cloud_Flight_Wireless-00.analog-stereo
+plugins=equalizer#0
+usedPresets=HyperX Cloud Flight:227
+visiblePage=pluginsPage
+visiblePlugin=equalizer#0
+
+[Style]
+forceBreezeTheme=false
+
+[Window]
+autostartOnLogin=true
+height=1002
+outputAutoloadingFallbackPreset=HyperX Cloud Flight
+visiblePresetSheetPage=autoloadingPage
+width=1904

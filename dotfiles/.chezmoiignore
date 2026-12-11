@@ -1,0 +1,13 @@
+README.md
+{{- if ne .chezmoi.hostname "CachyJosu" }}
+# Only on the desktop (CachyJosu): its /mnt/hdd, monitors, panel layout and hardware tools.
+.config/systemd/user/steam-backup.service
+.config/systemd/user/steam-backup.timer
+.config/systemd/user/syncthing.service
+.local/bin/steam-backup.sh
+.config/plasma-org.kde.plasma.desktop-appletsrc
+.config/kwinoutputconfig.json
+.config/autostart/OpenRGB.desktop
+.config/autostart/org.coolercontrol.CoolerControl.desktop
+.config/autostart/headset-battery-indicator.desktop
+{{- end }}

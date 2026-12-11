@@ -1,0 +1,26 @@
+[2c9f70c4-5303-4de2-8ec3-e66a6272ec27]
+Description=Window settings for discord
+decorationpolicy=shadow
+decorationpolicyrule=2
+types=1
+wmclass=discord
+wmclasscomplete=true
+wmclassmatch=1
+
+[8a463894-7b65-4b5a-a870-b71988726185]
+Description=Remove minimum window size for normal windows
+minsizerule=2
+types=1
+
+[General]
+Order=b36d67f6-5c82-410c-87a9-438691042af8,2c9f70c4-5303-4de2-8ec3-e66a6272ec27,8a463894-7b65-4b5a-a870-b71988726185
+
+[b36d67f6-5c82-410c-87a9-438691042af8]
+Description=Gamescope to main monitor
+fullscreen=true
+fullscreenrule=3
+position=0,268
+positionrule=3
+screenrule=2
+wmclass=gamescope
+wmclassmatch=1

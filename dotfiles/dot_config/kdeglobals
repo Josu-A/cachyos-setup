@@ -1,0 +1,187 @@
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=#24151a
+ColorAmount=0.5
+ColorEffect=3
+ContrastAmount=0
+ContrastEffect=0
+Enable=
+IntensityAmount=0
+IntensityEffect=0
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=#000000
+ColorAmount=0.025
+ColorEffect=0
+ContrastAmount=0.1
+ContrastEffect=0
+Enable=true
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=#311e24
+BackgroundNormal=#2a1c20
+DecorationFocus=#ffacc5
+DecorationHover=#ffacc5
+ForegroundActive=#fddde4
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#fddde4
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[Colors:Complementary]
+BackgroundAlternate=#150c0e
+BackgroundNormal=#24151a
+DecorationFocus=#ffacc5
+DecorationHover=#ffacc5
+ForegroundActive=#fff8f8
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#c1a4aa
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[Colors:Header]
+BackgroundAlternate=#24151a
+BackgroundNormal=#24151a
+DecorationFocus=#ffacc5
+DecorationHover=#ffacc5
+ForegroundActive=#fff8f8
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#c1a4aa
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[Colors:Header][Inactive]
+BackgroundAlternate=#311e24
+BackgroundNormal=#24151a
+DecorationFocus=#ffacc5
+DecorationHover=#ffacc5
+ForegroundActive=#6F9FE7
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#c1a4aa
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[Colors:Selection]
+BackgroundAlternate=#ffacc5
+BackgroundNormal=#ffacc5
+DecorationFocus=#ffacc5
+DecorationHover=#f0b8c6
+ForegroundActive=#6b2a42
+ForegroundInactive=#6b2a42
+ForegroundLink=#074B8E
+ForegroundNegative=#9B0B3E
+ForegroundNeutral=#A32B02
+ForegroundNormal=#6b2a42
+ForegroundPositive=#29720A
+ForegroundVisited=#752471
+
+[Colors:Tooltip]
+BackgroundAlternate=#311e24
+BackgroundNormal=#24151a
+DecorationFocus=#ffacc5
+DecorationHover=#ffacc5
+ForegroundActive=#fddde4
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#fddde4
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[Colors:View]
+BackgroundAlternate=#24151a
+BackgroundNormal=#150c0e
+DecorationFocus=#ffacc5
+DecorationHover=#904861
+ForegroundActive=#fff8f8
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#fddde4
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[Colors:Window]
+BackgroundAlternate=#311e24
+BackgroundNormal=#24151a
+DecorationFocus=#ffacc5
+DecorationHover=#ffacc5
+ForegroundActive=#6F9FE7
+ForegroundInactive=#886f75
+ForegroundLink=#6F9FE7
+ForegroundNegative=#FF6D8D
+ForegroundNeutral=#FF734A
+ForegroundNormal=#c1a4aa
+ForegroundPositive=#64B046
+ForegroundVisited=#D97DCF
+
+[General]
+ColorScheme=MaterialYouDark
+ColorSchemeHash=ebcd882b205dd095da58d35aaf53e2e48030646d
+LastUsedCustomAccentColor=61,212,37
+TerminalApplication=alacritty
+TerminalService=Alacritty.desktop
+UseSystemBell=true
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=none
+fixed=Noto Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+font=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+
+[Icons]
+Theme=Tela-blue
+
+[KDE]
+AnimationDurationFactor=0.5
+LookAndFeelPackage=com.github.vinceliuice.Layan
+ShowDeleteCommand=false
+contrast=4
+frameContrast=0.2
+widgetStyle=kvantum
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=false
+Decoration position=2
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=183
+View Style=DetailTree
+
+[PreviewSettings]
+EnableRemoteFolderThumbnail=false
+MaximumRemoteSize=0
+
+[WM]
+activeBackground=49,30,36
+activeBlend=252,252,252
+activeForeground=253,221,228
+inactiveBackground=84,45,59
+inactiveBlend=161,169,177
+inactiveForeground=232,177,192
+

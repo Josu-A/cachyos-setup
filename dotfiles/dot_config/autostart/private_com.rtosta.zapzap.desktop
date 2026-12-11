@@ -1,0 +1,15 @@
+[Desktop Entry]
+Categories=Chat;Network;InstantMessaging;Qt;
+Comment=WhatsApp Desktop for Linux
+Exec=zapzap %u
+Icon=com.rtosta.zapzap
+Keywords=WhatsApp;Chat;ZapZap;
+MimeType=x-scheme-handler/whatsapp
+Name=ZapZap
+SingleMainWindow=true
+StartupWMClass=zapzap
+Terminal=false
+Type=Application
+Version=1.0
+X-GNOME-SingleWindow=true
+X-GNOME-UsesNotifications=true

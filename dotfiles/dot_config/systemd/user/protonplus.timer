@@ -1,0 +1,10 @@
+[Unit]
+Description=ProtonPlus
+
+[Timer]
+
+OnUnitActiveSec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

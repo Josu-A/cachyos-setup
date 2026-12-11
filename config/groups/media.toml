@@ -1,0 +1,17 @@
+description = "Music, video, audio effects"
+order = 20
+packages = [
+  "haruna", "vlc-plugins-all", "libdvdcss", "handbrake", "spotify", "strawberry", "tauon-music-box", "qbittorrent",
+  "yt-dlp", "easyeffects", "realtime-privileges", "calf", "lsp-plugins-lv2", "zam-plugins", "mda.lv2",
+]
+aur = ["parabolic", "seanime-denshi"]
+flatpak = ["com.stremio.Stremio"]
+
+[detect]
+default = true
+
+[[appimage]]
+name = "antra"
+title = "Antra"
+github = "anandprtp/Antra"
+asset = "Antra-Linux.AppImage"

@@ -1,0 +1,10 @@
+description = "Graphics, 3D, video editing, recording"
+order = 30
+packages = [
+  "gimp", "inkscape", "krita", "blender", "freecad", "sweethome3d", "davinci-resolve", "audacity", "musescore",
+  "obs-studio-browser", "obs-pipewire-audio-capture", "obs-vkcapture", "lib32-obs-vkcapture", "graphicsmagick", "oxipng",
+]
+aur = ["davinci-ffmpeg-encoder-plugin"]
+
+[detect]
+discrete_gpu = true

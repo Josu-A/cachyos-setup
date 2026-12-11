@@ -1,0 +1,6 @@
+description = "AMD GPU tools and OpenCL"
+order = 15
+packages = ["amdgpu_top", "rocm-smi-lib", "opencl-mesa", "lib32-opencl-mesa"]
+
+[detect]
+gpu_vendor = ["amd"]

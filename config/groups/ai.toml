@@ -1,0 +1,17 @@
+description = "Local LLMs with Ollama"
+order = 40
+packages = ["ollama", "ollama-vulkan"]
+services = ["ollama.service"]
+
+ufw = [
+  "allow from 192.168.68.56 to any port 8188 proto tcp comment 'comfy'",
+]
+
+[detect]
+discrete_gpu = true
+
+[[appimage]]
+name = "anythingllm"
+title = "AnythingLLM"
+url = "https://cdn.anythingllm.com/latest/AnythingLLMDesktop.AppImage"
+args = "--no-sandbox"

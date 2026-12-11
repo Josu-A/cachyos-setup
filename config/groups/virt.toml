@@ -1,0 +1,15 @@
+description = "Virtual machines (QEMU/libvirt) and Waydroid"
+order = 40
+packages = ["qemu-full", "virt-manager", "swtpm", "dnsmasq", "waydroid"]
+services = ["libvirtd.socket", "libvirtd-ro.socket", "libvirtd-admin.socket", "waydroid-container.service"]
+user_groups = ["libvirt"]
+
+ufw = [
+  "default allow routed",
+  "route allow in on virbr0 from 192.168.122.0/24 comment 'libvirt/KVM: allow VM subnet to route out through host'",
+  "allow 67 comment 'Waydroid'",
+  "allow 53 comment 'Waydroid'",
+]
+
+[detect]
+chassis = ["desktop"]

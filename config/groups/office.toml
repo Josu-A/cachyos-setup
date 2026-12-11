@@ -1,0 +1,10 @@
+description = "Office, documents, mail, reference"
+order = 20
+packages = [
+  "libreoffice-fresh", "calibre", "merkuro", "kdepim-addons", "mupdf", "mupdf-tools", "drawio-desktop",
+]
+aur = ["betterbird-bin", "zotero-bin", "mousam"]
+flatpak = ["io.github.brunofin.Cohesion"]
+
+[detect]
+default = true

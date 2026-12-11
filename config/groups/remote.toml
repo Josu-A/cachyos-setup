@@ -1,0 +1,13 @@
+description = "Remote desktop, game streaming, VPN"
+order = 40
+packages = ["sunshine", "moonlight-qt", "deskflow", "cloudflare-warp-bin"]
+aur = ["rustdesk-bin"]
+
+ufw = [
+  "allow 47984,47989,48010/tcp comment 'Moonlight streaming'",
+  "allow 5353,47998,47999,48000,48002,48010/udp comment 'Moonlight streaming'",
+  "allow from 192.168.68.0/22 to any port 24800 proto tcp comment 'Deskflow'",
+]
+
+[detect]
+default = true

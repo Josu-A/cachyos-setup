@@ -1,0 +1,11 @@
+description = "Spanish e-ID (FNMT, AutoFirma) and es/eu dictionaries"
+order = 20
+packages = ["autofirma", "hunspell-es_es"]
+aur = ["configuradorfnmt", "hunspell-eu-xuxen"]
+
+ufw = [
+  "allow 43957/tcp comment 'DNIeRemoteWizard'",
+]
+
+[detect]
+default = true

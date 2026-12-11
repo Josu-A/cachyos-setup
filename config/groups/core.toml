@@ -1,0 +1,83 @@
+description = "Base system, KDE Plasma, CLI tools"
+required = true
+order = 0
+
+packages = [
+  # system
+  "base", "base-devel", "sudo", "linux-cachyos-headers", "linux-cachyos-lts", "linux-cachyos-lts-headers",
+  "cachyos-keyring", "cachyos-mirrorlist", "cachyos-hooks", "cachyos-settings", "cachyos-rate-mirrors",
+  "cachyos-kernel-manager", "cachyos-packageinstaller", "cachyos-hello", "cachyos-recovery",
+  "cachyos-drm-awaiter", "cachyos-micro-settings", "cachy-update", "chwd", "hwdetect", "hwinfo",
+  "dmemcg-booster", "bootvine", "plymouth", "plymouth-kcm", "cachyos-plymouth-bootanimation", "cachyos-plymouth-theme",
+  "paru", "pacman-contrib", "pkgfile", "rebuild-detector", "reflector", "github-cli", "chezmoi", "git",
+  "snapper", "btrfs-assistant", "btrfsmaintenance", "ufw", "ufw-extras", "opensnitch", "fwupd", "flatpak",
+  # filesystems & disks
+  "btrfs-progs", "cryptsetup", "device-mapper", "dmraid", "dosfstools", "e2fsprogs", "exfatprogs", "f2fs-tools",
+  "jfsutils", "lvm2", "mdadm", "mtools", "nilfs-utils", "ntfs-3g", "ntfsprogs", "xfsprogs", "nfs-utils", "sshfs",
+  "fsarchiver", "hdparm", "smartmontools", "sg3_utils", "lsscsi", "partitionmanager", "efitools",
+  # hardware & power
+  "accountsservice", "cpupower", "dmidecode", "ethtool", "power-profiles-daemon", "powerdevil", "upower",
+  "sysfsutils", "usb_modeswitch", "usbutils", "sof-firmware", "alsa-firmware", "alsa-plugins", "alsa-utils",
+  "pipewire-alsa", "pipewire-pulse", "wireplumber", "pavucontrol", "qpwgraph",
+  "bluez", "bluez-hid2hci", "bluez-libs", "bluez-obex", "bluez-utils", "bluedevil",
+  # networking
+  "networkmanager", "networkmanager-openvpn", "modemmanager", "iwd", "wpa_supplicant", "wireless_tools", "netctl",
+  "xl2tpd", "openssh", "bind", "inetutils", "nss-mdns", "wget", "rsync",
+  # KDE Plasma
+  "plasma-desktop", "plasma-login-manager", "plasma-nm", "plasma-pa", "plasma-firewall", "plasma-systemmonitor",
+  "plasma-thunderbolt", "plasma-browser-integration", "plasma-foreground-booster", "kdeplasma-addons",
+  "kde-gtk-config", "kscreen", "kinfocenter", "kwallet-pam", "kwalletmanager", "kio-admin", "kdialog", "kdeconnect",
+  "dolphin", "konsole", "kate", "ark", "gwenview", "spectacle", "filelight", "kcalc", "kcharselect", "papers",
+  "kdegraphics-thumbnailers", "ffmpegthumbnailer", "ffmpegthumbs", "libopenraw", "poppler-glib", "libgsf", "icoutils",
+  "phonon-qt6-vlc", "appmenu-gtk-module", "libdbusmenu-glib", "xsettingsd", "xdg-user-dirs", "xdg-terminal-exec-git", "wl-clipboard",
+  "speech-dispatcher", "gst-libav", "gst-plugin-pipewire", "gst-plugin-va", "gst-plugins-bad", "gst-plugins-ugly",
+  # look & feel
+  "cachyos-kde-settings", "cachyos-emerald-kde-theme-git", "cachyos-iridescent-kde", "cachyos-nord-kde-theme-git",
+  "cachyos-wallpapers", "char-white", "breeze-gtk", "kvantum", "kvantum-qt5", "kde-material-you-colors",
+  "tela-icon-theme", "bibata-cursor-theme",
+  "noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "cantarell-fonts", "ttf-bitstream-vera", "ttf-dejavu",
+  "ttf-liberation", "ttf-meslo-nerd", "ttf-opensans", "awesome-terminal-fonts",
+  # shell & CLI
+  "cachyos-fish-config", "cachyos-zsh-config", "bash-completion", "alacritty", "micro", "nano",
+  "nano-syntax-highlighting", "vim", "neovim", "less", "which", "diffutils", "man-db", "man-pages", "lsb-release",
+  "logrotate", "s-nail", "pv", "unrar", "unzip", "ripgrep", "broot", "btop", "glances", "duf", "dust", "gping",
+  "fastfetch", "thefuck", "trash-cli", "plocate", "python", "hunspell-en_us",
+  # everyday apps
+  "firefox", "chromium", "keepassxc", "ente-auth", "localsend", "syncthing", "syncthingtray", "syncthingtray-dolphin",
+  "syncthingtray-plasma",
+]
+aur = ["plasma6-applets-kara-git"]
+
+services = [
+  "NetworkManager.service", "bluetooth.service", "ufw.service", "fstrim.timer", "snapper-cleanup.timer",
+  "ananicy-cpp.service", "scx_loader.service", "cachyos-rate-mirrors.timer", "dmemcg-booster-system.service",
+  "bootvine.service",
+]
+user_services = ["syncthing.service", "ssh-agent.socket", "arch-update.timer"]
+
+# Chaotic-AUR (prebuilt AUR packages). Runs before any package is installed.
+
+ufw = [
+  "default deny incoming",
+  "default allow outgoing",
+  "allow KDEConnect comment 'KDE Connect: phone-desktop pairing, file transfer, notifications'",
+  "allow syncthing comment 'Syncthing'",
+  "allow 53317/tcp comment 'LocalSend'",
+  "allow 53317/udp comment 'LocalSend'",
+]
+[[pre]]
+name = "enable the chaotic-aur repository"
+root = true
+unless = "grep -q '^\\[chaotic-aur\\]' /etc/pacman.conf"
+run = """
+pacman-key --recv-key 3056513887B78AEB --keyserver keyserver.ubuntu.com
+pacman-key --lsign-key 3056513887B78AEB
+pacman -U --noconfirm 'https://cdn-mirror.chaotic.cx/chaotic-aur/chaotic-keyring.pkg.tar.zst' 'https://cdn-mirror.chaotic.cx/chaotic-aur/chaotic-mirrorlist.pkg.tar.zst'
+printf '\\n[chaotic-aur]\\nInclude = /etc/pacman.d/chaotic-mirrorlist\\n' >> /etc/pacman.conf
+"""
+
+[[setup]]
+name = "turn on the firewall"
+root = true
+unless = "sudo ufw status | grep -q 'Status: active'"
+run = "ufw --force enable"

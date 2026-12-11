@@ -1,0 +1,11 @@
+description = "Printers and scanners"
+order = 10
+packages = [
+  "cups", "cups-filters", "cups-pdf", "ghostscript", "gsfonts", "gutenprint", "system-config-printer",
+  "foomatic-db", "foomatic-db-engine", "foomatic-db-gutenprint-ppds", "foomatic-db-nonfree",
+  "foomatic-db-nonfree-ppds", "foomatic-db-ppds", "sane", "naps2", "tesseract-data-eng",
+]
+services = ["cups.socket", "cups.path", "cups.service", "avahi-daemon.service", "avahi-daemon.socket"]
+
+[detect]
+default = true

@@ -1,0 +1,40 @@
+# Never record these as host extras. Shell globs.
+
+# Chosen by the installer or chwd for the specific hardware/bootloader.
+packages = [
+  "linux-cachyos", "mkinitcpio", "linux-firmware*", "*-ucode",
+  "grub", "grub-hook", "grub-btrfs-support", "cachyos-grub-theme", "os-prober", "efibootmgr",
+  "limine*", "refind", "systemd-boot*",
+  "mesa", "lib32-mesa", "mesa-utils", "vulkan-radeon", "lib32-vulkan-radeon", "vulkan-intel", "lib32-vulkan-intel",
+  "xf86-video-*", "nvidia*", "lib32-nvidia*", "opencl-nvidia", "intel-media-driver", "libva-*",
+  "cachyos-v*-mirrorlist", "chaotic-keyring", "chaotic-mirrorlist",
+]
+
+services = [
+  "plasmalogin.service", "sddm.service", "NetworkManager-dispatcher.service", "NetworkManager-wait-online.service",
+  "grub-btrfs-snapper.path", "cachyos-iw-set-regdomain.path", "cachyos-setup-*", "systemd-*",
+  # from programs installed outside pacman
+  "shelly-notifications.service",
+]
+
+# Changed config files that aren't worth tracking.
+etc = ["/etc/passwd", "/etc/shadow", "/etc/group", "/etc/gshadow", "/etc/hostname", "/etc/fstab", "/etc/crypttab",
+       "/etc/machine-id", "/etc/locale.gen", "/etc/default/grub", "/etc/mkinitcpio.conf", "/etc/sudoers",
+       "/etc/pacman.d/mirrorlist", "/etc/pacman.d/cachyos-*mirrorlist", "/etc/pacman.d/chaotic-mirrorlist",
+       "/etc/hosts", "/etc/resolv.conf", "/etc/shells", "/etc/subuid", "/etc/subgid", "/etc/conf.d/wireless-regdom",
+       "/etc/conf.d/snapper", "/etc/plymouth/plymouthd.conf", "/etc/glusterfs/*", "/etc/tpm2-tss/*", "/etc/texmf/*",
+       # handled by steps in core.toml
+       "/etc/pacman.conf", "/etc/ufw/ufw.conf",
+       # written by ufw itself from the `ufw` lists in the groups
+       "/etc/default/ufw", "/etc/ufw/user.rules", "/etc/ufw/user6.rules",
+       # written by the installer for this machine
+       "/etc/os-release", "/etc/locale.conf", "/etc/vconsole.conf", "/etc/timezone", "/etc/default/keyboard",
+       "/etc/default/locale", "/etc/X11/xorg.conf.d/00-keyboard.conf", "/etc/cachyos/*", "/etc/grub.d/*",
+       "/etc/mkinitcpio.d/*.preset", "/etc/snapper/configs/*", "/etc/plasmalogin.conf", "/etc/printcap",
+       "/etc/xdg/menus/applications-merged/*",
+       # app settings you chose not to track
+       "/etc/coolercontrol/*", "/etc/openrgb/*", "/etc/modprobe.d/hid_apple.conf", "/etc/scx_loader.toml"]
+
+# Firewall rules (without their comment) that are never reported.
+# The virt group adds a portable virbr0 rule; these old ones name this PC's interfaces.
+firewall = ["route allow in on virbr0 out on * from 192.168.122.0/24 to any"]

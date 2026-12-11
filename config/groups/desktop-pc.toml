@@ -1,0 +1,11 @@
+description = "This desktop's hardware: MSI B650M sensors, fans, RGB, headset"
+order = 15
+packages = ["coolercontrol", "openrgb-git"]
+aur = ["nct6687d-dkms-git", "headsetcontrol-git", "headset-battery-indicator-git"]
+# openrgb.service is your own unit: config/files/desktop-pc/etc/systemd/system/
+services = ["coolercontrold.service", "openrgb.service"]
+# Backs up Steam settings to this PC's /mnt/hdd (unit and script come from dotfiles).
+user_services = ["steam-backup.timer"]
+
+[detect]
+board = "B650M-A"

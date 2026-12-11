@@ -1,0 +1,30 @@
+description = "Steam, Proton, emulators, launchers"
+order = 40
+packages = [
+  "cachyos-gaming-meta", "cachyos-gaming-applications", "steam", "millennium", "protonplus", "bottles", "wine-mono",
+  "lib32-libpulse", "prismlauncher", "retroarch", "retroarch-assets-ozone", "retroarch-assets-xmb",
+  "libretro-core-info", "dosbox", "piper",
+]
+aur = ["dxvk-bin", "protonhax", "steam-rom-manager-bin", "lib32-libxslt"]
+# protonplus.timer is your own unit: it comes from dotfiles (~/.config/systemd/user).
+user_services = ["protonplus.timer"]
+
+ufw = [
+  "allow 1900/udp comment 'UPnP'",
+  "allow 28960:28961/udp comment 'CoD T4'",
+  "allow 3074/udp comment 'CoD T5, T6'",
+  "allow 27016/udp comment 'CoD IW5, IW6, S1'",
+  "allow 28960/udp comment 'CoD IW4'",
+  "allow 3478,4379:4380,27000:27031,27036/udp comment 'CoD T7'",
+  "allow 3074,27014:27050/tcp comment 'CoD T7'",
+]
+
+[detect]
+discrete_gpu = true
+
+[[appimage]]
+name = "me3-manager"
+title = "Me3 Manager"
+github = "2Pz/me3-manager"
+asset = "*_Linux.AppImage"
+match = "me3*manager*"

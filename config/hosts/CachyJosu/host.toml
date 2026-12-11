@@ -1,0 +1,21 @@
+# Groups chosen for this machine. Edit with `cachyos-setup add-group/remove-group`.
+groups = [
+  "ai",
+  "amd-gpu",
+  "comms",
+  "core",
+  "creative",
+  "desktop-pc",
+  "dev",
+  "gaming",
+  "latex",
+  "media",
+  "office",
+  "printing",
+  "remote",
+  "spain-id",
+  "virt",
+]
+
+# Packages unticked in the installer.
+exclude = []

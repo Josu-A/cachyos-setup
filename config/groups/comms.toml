@@ -1,0 +1,7 @@
+description = "Chat and calls"
+order = 20
+packages = ["discord", "telegram-desktop", "teams-for-linux", "vesktop-bin", "zapzap"]
+aur = ["vencord-installer"]
+
+[detect]
+default = true

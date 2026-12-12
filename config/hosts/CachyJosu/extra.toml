@@ -2,7 +2,9 @@
 # Sort these into groups with `cachyos-setup review`. Packages listed here are
 # reinstalled and firewall rules re-added by `sync`; services and /etc files are only reported.
 
-packages = []
+packages = [
+  "rclone",
+]
 aur = []
 flatpak = []
 

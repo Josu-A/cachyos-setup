@@ -13,6 +13,7 @@ int main(int argc, char** argv) {
   CLI::App app{"Install and keep CachyOS machines in sync from a git repo of package groups.", "cachyos-setup"};
   app.set_version_flag("--version", CS_VERSION);
   app.require_subcommand(1);
+  app.fallthrough();  // allow global flags after the subcommand (sync -y)
 
   std::string repo_flag;
   app.add_option("--repo", repo_flag, "Path to the setup repo (default: auto-detect)");

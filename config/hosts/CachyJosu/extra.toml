@@ -4,6 +4,7 @@
 
 packages = [
   "rclone",
+  "unityhub",
 ]
 aur = []
 flatpak = []

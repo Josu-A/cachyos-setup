@@ -33,7 +33,7 @@ plugin=martchus.syncthingplasmoid
 
 [Applets][213][Configuration]
 defaultTab=0
-lastTab=1
+lastTab=0
 passiveStates=
 preferIconsFromTheme=false
 selectedConfig=0

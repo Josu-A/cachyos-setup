@@ -11,6 +11,8 @@ Show Url Nav Bar=true
 [MainWindow]
 1920x1080 screen: Height=1002
 1920x1080 screen: Width=944
+2 screens: Height=1398
+2 screens: Width=1264
 
 [filetree]
 editShade=4,86,103

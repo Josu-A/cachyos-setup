@@ -9,10 +9,14 @@ aur = []
 flatpak = []
 
 services = []
-user_services = []
+user_services = [
+  "rclone-nextcloud.service",
+]
 
 modified_etc = []
-new_etc = []
+new_etc = [
+  "/etc/systemd/resolved.conf.d/dns-over-tls.conf",
+]
 
 firewall = []
 appimage = []

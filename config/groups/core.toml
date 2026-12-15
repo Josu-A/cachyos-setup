@@ -10,6 +10,7 @@ packages = [
   "cachyos-drm-awaiter", "cachyos-micro-settings", "cachy-update", "chwd", "hwdetect", "hwinfo",
   "dmemcg-booster", "bootvine", "plymouth", "plymouth-kcm", "cachyos-plymouth-bootanimation", "cachyos-plymouth-theme",
   "paru", "pacman-contrib", "pkgfile", "rebuild-detector", "reflector", "github-cli", "chezmoi", "git",
+  "rclone",
   "snapper", "btrfs-assistant", "btrfsmaintenance", "ufw", "ufw-extras", "opensnitch", "fwupd", "flatpak",
   # filesystems & disks
   "btrfs-progs", "cryptsetup", "device-mapper", "dmraid", "dosfstools", "e2fsprogs", "exfatprogs", "f2fs-tools",
@@ -53,7 +54,12 @@ services = [
   "ananicy-cpp.service", "scx_loader.service", "cachyos-rate-mirrors.timer", "dmemcg-booster-system.service",
   "bootvine.service",
 ]
-user_services = ["syncthing.service", "ssh-agent.socket", "arch-update.timer"]
+user_services = [
+  "arch-update.timer",
+  "rclone-nextcloud.service",
+  "ssh-agent.socket",
+  "syncthing.service",
+]
 
 # Chaotic-AUR (prebuilt AUR packages). Runs before any package is installed.
 

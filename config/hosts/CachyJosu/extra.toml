@@ -2,24 +2,15 @@
 # Sort these into groups with `cachyos-setup review`. Packages listed here are
 # reinstalled and firewall rules re-added by `sync`; services and /etc files are only reported.
 
-packages = [
-  "antigravity",
-  "openai-codex",
-  "rclone",
-  "unityhub",
-]
+packages = []
 aur = []
 flatpak = []
 
 services = []
-user_services = [
-  "rclone-nextcloud.service",
-]
+user_services = []
 
 modified_etc = []
-new_etc = [
-  "/etc/systemd/resolved.conf.d/dns-over-tls.conf",
-]
+new_etc = []
 
 firewall = []
 appimage = []

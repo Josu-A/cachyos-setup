@@ -1,6 +1,9 @@
 description = "Programming: IDEs, languages, Docker, PostgreSQL"
 order = 30
 packages = [
+  "antigravity",
+  "openai-codex",
+  "unityhub",
   "visual-studio-code-bin", "zed", "zeal", "meld", "android-studio", "android-tools", "eclipse-java-bin",
   "lazarus", "fpc", "fpc-src", "godot", "ghidra", "claude-code", "claude-desktop",
   "go", "bun", "pnpm", "uv", "ruby", "r", "perl", "python-packaging", "python-defusedxml", "python-qt-material",

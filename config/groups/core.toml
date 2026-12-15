@@ -52,7 +52,7 @@ aur = ["plasma6-applets-kara-git"]
 services = [
   "NetworkManager.service", "bluetooth.service", "ufw.service", "fstrim.timer", "snapper-cleanup.timer",
   "ananicy-cpp.service", "scx_loader.service", "cachyos-rate-mirrors.timer", "dmemcg-booster-system.service",
-  "bootvine.service",
+  "bootvine.service", "systemd-resolved.service",
 ]
 user_services = [
   "arch-update.timer",

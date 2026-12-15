@@ -1,0 +1,13 @@
+[Unit]
+Description=rclone mount Nextcloud
+After=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/rclone mount nextcloud: %h/NextCloud --vfs-cache-mode full --vfs-cache-max-size 10G
+ExecStop=/usr/bin/fusermount3 -uz %h/NextCloud
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target

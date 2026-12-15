@@ -177,7 +177,7 @@ int cmd_install(const Repo& repo, const InstallArgs& a) {
 
   if (!g_opt.dry_run) {
     cmd_snapshot(repo, {.wait = false, .commit = true, .readd = false, .push = false, .notify = false});
-    git_commit(repo.root, {"config/hosts/" + a.host}, "install: " + a.host);
+    git_commit(repo.root, {"config/hosts/" + a.host}, "chore(hosts): add " + a.host);
   }
   msg::step(ok ? "Done. Log out and back in to finish." : "Finished with problems (see above). Re-run to retry.");
   return ok ? 0 : 1;
@@ -229,7 +229,7 @@ int cmd_snapshot(const Repo& repo, const SnapshotArgs& a) {
     run({"chezmoi", "--source", repo.dotfiles().string(), "re-add"});
     paths.push_back("dotfiles");
   }
-  if (a.commit) git_commit(repo.root, paths, "snapshot: " + host);
+  if (a.commit) git_commit(repo.root, paths, "chore(snapshot): " + host);
   if (a.push) git_sync_push(repo.root);
   if (a.notify && changed && !e.empty() && have("notify-send"))
     run({"notify-send", "-a", "cachyos-setup", "-i", "system-software-install", "cachyos-setup",
@@ -346,7 +346,7 @@ int cmd_review(const Repo& repo, bool commit) {
   const Repo fresh = Repo::load(repo.root);
   fresh.save_extras(host, compute_extras(fresh, h));
   if (commit && sorted_count + uninstall.size() > 0)
-    git_commit(repo.root, {"config"}, std::format("review: sorted {} item(s) from {}", sorted_count, host));
+    git_commit(repo.root, {"config"}, std::format("chore(review): sort {} item(s) from {}", sorted_count, host));
   msg::step("Review saved. Other machines pick group changes up with `cachyos-setup sync`.");
   return 0;
 }

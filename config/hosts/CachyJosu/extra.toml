@@ -3,6 +3,7 @@
 # reinstalled and firewall rules re-added by `sync`; services and /etc files are only reported.
 
 packages = [
+  "antigravity",
   "rclone",
   "unityhub",
 ]

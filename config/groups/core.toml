@@ -87,3 +87,8 @@ name = "turn on the firewall"
 root = true
 unless = "sudo ufw status | grep -q 'Status: active'"
 run = "ufw --force enable"
+
+[[setup]]
+name = "set up rclone for Nextcloud (manual)"
+unless = "test -s \"$HOME/.config/rclone/rclone.conf\""
+run = "echo 'Run: rclone config -> new remote named nextcloud, type webdav, vendor nextcloud. Then: systemctl --user restart rclone-nextcloud' >&2; exit 1"

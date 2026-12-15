@@ -4,6 +4,7 @@
 
 packages = [
   "antigravity",
+  "openai-codex",
   "rclone",
   "unityhub",
 ]

@@ -273,6 +273,69 @@ void toml_append(const fs::path& file, const std::string& text) {
 }
 
 // ---- text-preserving TOML array edit ---------------------------------------
+namespace {
+
+// A string item of an array as it appears in the file.
+struct ArrayItem {
+  std::string value;  // unescaped
+  size_t line = 0;
+  size_t end = 0;     // column just past its closing quote
+};
+
+// The array that starts at `open` (a '[') on lines[first]: its items and where its closing ']' is.
+// Strings, nested brackets and comments are skipped properly. False when it never closes.
+struct ArrayScan {
+  std::vector<ArrayItem> items;
+  size_t close_line = 0, close_col = 0;
+  bool comma_after_last = false;  // the last item is followed by a comma
+};
+
+bool scan_array(const std::vector<std::string>& lines, size_t first, size_t open, ArrayScan& out) {
+  int depth = 0;
+  for (size_t li = first; li < lines.size(); ++li) {
+    const std::string& l = lines[li];
+    for (size_t c = li == first ? open : 0; c < l.size(); ++c) {
+      const char ch = l[c];
+      if (ch == '#') break;  // comment to the end of the line
+      if (ch == '"' || ch == '\'') {
+        std::string v;
+        size_t j = c + 1;
+        for (; j < l.size() && l[j] != ch; ++j) {
+          if (ch == '"' && l[j] == '\\' && j + 1 < l.size()) {
+            const char e = l[++j];
+            v += e == 'n' ? '\n' : e == 't' ? '\t' : e;
+          } else {
+            v += l[j];
+          }
+        }
+        if (depth == 1) {
+          out.items.push_back({std::move(v), li, j + 1});
+          out.comma_after_last = false;
+        }
+        c = j;
+      } else if (ch == '[') {
+        ++depth;
+      } else if (ch == ']') {
+        if (--depth == 0) {
+          out.close_line = li;
+          out.close_col = c;
+          return true;
+        }
+      } else if (ch == ',' && depth == 1) {
+        out.comma_after_last = true;
+      }
+    }
+  }
+  return false;
+}
+
+std::string indent_of(const std::string& l) {
+  const auto n = l.find_first_not_of(" \t");
+  return l.substr(0, n == std::string::npos ? l.size() : n);
+}
+
+}  // namespace
+
 bool toml_add_to_array(const fs::path& file, const std::string& key, const std::string& value) {
   std::string text = read_file(file).value_or("");
   std::vector<std::string> lines;
@@ -285,12 +348,6 @@ bool toml_add_to_array(const fs::path& file, const std::string& key, const std::
       start = nl + 1;
     }
   }
-  auto first_quoted = [](const std::string& l) -> std::string {
-    const auto a = l.find('"');
-    if (a == std::string::npos) return {};
-    const auto b = l.find('"', a + 1);
-    return b == std::string::npos ? std::string{} : l.substr(a + 1, b - a - 1);
-  };
   auto is_key_line = [&](const std::string& l) {
     const std::string t = trim(l);
     if (!t.starts_with(key)) return false;
@@ -306,7 +363,7 @@ bool toml_add_to_array(const fs::path& file, const std::string& key, const std::
       break;
     }
 
-  const std::string item = "  " + toml_quote(value) + ",";
+  const std::string item = toml_quote(value) + ",";
   size_t key_line = lines.size();
   for (size_t i = 0; i < region_end; ++i)
     if (is_key_line(lines[i])) {
@@ -316,7 +373,7 @@ bool toml_add_to_array(const fs::path& file, const std::string& key, const std::
 
   if (key_line == lines.size()) {
     // No such key: add a new multi-line array at the end of the top-level region.
-    std::vector<std::string> block = {key + " = [", item, "]"};
+    std::vector<std::string> block = {key + " = [", "  " + item, "]"};
     size_t at = region_end;
     while (at > 0 && trim(lines[at - 1]).empty()) --at;
     if (at < region_end) {
@@ -326,40 +383,60 @@ bool toml_add_to_array(const fs::path& file, const std::string& key, const std::
       lines.insert(lines.begin() + static_cast<long>(at), block.begin(), block.end());
     }
   } else {
-    const std::string& kl = lines[key_line];
-    const auto open = kl.find('[');
-    const auto close = kl.find(']', open == std::string::npos ? 0 : open);
-    if (open != std::string::npos && close != std::string::npos) {
-      // Single-line array: expand into one item per line.
-      std::vector<std::string> items;
-      const std::string inner = kl.substr(open + 1, close - open - 1);
-      size_t pos = 0;
-      while ((pos = inner.find('"', pos)) != std::string::npos) {
-        const auto end = inner.find('"', pos + 1);
-        if (end == std::string::npos) break;
-        items.push_back(inner.substr(pos + 1, end - pos - 1));
-        pos = end + 1;
-      }
-      if (std::ranges::find(items, value) != items.end()) return false;
+    const std::string kl = lines[key_line];
+    const auto open = kl.find('[', kl.find('='));
+    if (open == std::string::npos) throw std::runtime_error("'" + key + "' is not an array in " + file.string());
+    ArrayScan a;
+    if (!scan_array(lines, key_line, open, a))
+      throw std::runtime_error("unterminated array '" + key + "' in " + file.string());
+    if (std::ranges::any_of(a.items, [&](const ArrayItem& i) { return i.value == value; })) return false;
+
+    if (a.close_line == key_line) {
+      // Single-line array: expand into one sorted item per line, keeping what surrounds it.
+      Strings items;
+      for (const auto& i : a.items) items.push_back(i.value);
       items.push_back(value);
       std::ranges::sort(items);
-      std::vector<std::string> block = {key + " = ["};
+      std::vector<std::string> block = {kl.substr(0, open + 1)};
       for (const auto& i : items) block.push_back("  " + toml_quote(i) + ",");
-      block.push_back("]");
+      block.push_back(indent_of(kl) + kl.substr(a.close_col));
       lines.erase(lines.begin() + static_cast<long>(key_line));
       lines.insert(lines.begin() + static_cast<long>(key_line), block.begin(), block.end());
     } else {
-      size_t end = key_line + 1;
-      while (end < lines.size() && !trim(lines[end]).starts_with("]")) ++end;
-      if (end == lines.size()) throw std::runtime_error("unterminated array '" + key + "' in " + file.string());
-      size_t insert_at = end;
-      for (size_t i = key_line + 1; i < end; ++i) {
-        if (!trim(lines[i]).starts_with("\"")) continue;
-        const std::string existing = first_quoted(lines[i]);
-        if (existing == value) return false;
-        if (insert_at == end && existing > value) insert_at = i;
+      // Multi-line array: a line of its own, before the first line whose first item sorts after it.
+      size_t last_line = key_line;
+      bool inserted = false;
+      for (const auto& i : a.items)
+        if (i.line != last_line && i.line > key_line) {
+          last_line = i.line;
+          if (i.value > value) {
+            lines.insert(lines.begin() + static_cast<long>(i.line), indent_of(lines[i.line]) + item);
+            inserted = true;
+            break;
+          }
+        }
+      if (!inserted) {
+        // At the end: the previous item needs a comma, and the new one a line before the ']'.
+        std::string indent = "  ";
+        if (!a.items.empty()) {
+          const ArrayItem& last = a.items.back();
+          if (last.line != key_line) indent = indent_of(lines[last.line]);
+          if (!a.comma_after_last) {
+            lines[last.line].insert(last.end, ",");
+            if (last.line == a.close_line) ++a.close_col;
+          }
+        }
+        std::string& cl = lines[a.close_line];
+        if (trim(std::string_view(cl).substr(0, a.close_col)).empty()) {
+          lines.insert(lines.begin() + static_cast<long>(a.close_line), indent + item);
+        } else {
+          // "  "x", "y"]": move the ']' to a line of its own.
+          const std::string rest = indent_of(kl) + cl.substr(a.close_col);
+          cl.erase(a.close_col);
+          while (!cl.empty() && (cl.back() == ' ' || cl.back() == '\t')) cl.pop_back();
+          lines.insert(lines.begin() + static_cast<long>(a.close_line) + 1, {indent + item, rest});
+        }
       }
-      lines.insert(lines.begin() + static_cast<long>(insert_at), item);
     }
   }
 

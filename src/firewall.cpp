@@ -10,14 +10,22 @@ namespace {
 
 std::string any_addr(const std::string& a) { return (a == "0.0.0.0/0" || a == "::/0" || a.empty()) ? "any" : a; }
 
-// Split on whitespace, honouring '...' and "..." quotes.
+// Split on whitespace, honouring '...' and "..." quotes and, outside quotes, backslash escapes
+// (as in the 'it'\''s' that single_quote() writes).
 Strings tokenize(const std::string& s) {
   Strings out;
   std::string cur;
   bool have = false;
+  bool escaped = false;
   char quote = 0;
   for (char c : s) {
-    if (quote) {
+    if (escaped) {
+      cur += c;
+      escaped = false;
+    } else if (!quote && c == '\\') {
+      escaped = true;
+      have = true;
+    } else if (quote) {
       if (c == quote)
         quote = 0;
       else
@@ -55,6 +63,11 @@ std::string single_quote(const std::string& s) {
   return q + "'";
 }
 
+// Application profile names may contain spaces ("WWW Full"); keep them one shell word.
+std::string app_word(const std::string& s) {
+  return s.find_first_of(" \t'\"") == std::string::npos ? s : single_quote(s);
+}
+
 bool is_action(const std::string& t) { return t == "allow" || t == "deny" || t == "reject" || t == "limit"; }
 
 // "from"/"to" endpoint: ADDRESS [port P | app NAME]
@@ -86,12 +99,12 @@ std::string UfwRule::key() const {
   if (proto != "any" && !app) p.insert(p.end(), {"proto", proto});
   p.insert(p.end(), {"from", src});
   if (!sapp.empty())
-    p.insert(p.end(), {"app", sapp});
+    p.insert(p.end(), {"app", app_word(sapp)});
   else if (sport != "any")
     p.insert(p.end(), {"port", sport});
   p.insert(p.end(), {"to", dst});
   if (!dapp.empty())
-    p.insert(p.end(), {"app", dapp});
+    p.insert(p.end(), {"app", app_word(dapp)});
   else if (dport != "any")
     p.insert(p.end(), {"port", dport});
   return join(p);
@@ -216,8 +229,13 @@ std::vector<UfwRule> parse_ufw_user_rules(const Strings& texts) {
       r.sport = f[4];
       r.src = any_addr(f[5]);
       if (f.size() == 9) {
-        if (f[6] != "-") r.dapp = f[6];
-        if (f[7] != "-") r.sapp = f[7];
+        // ufw writes spaces in application names as %20
+        auto unescape = [](std::string v) {
+          for (size_t p; (p = v.find("%20")) != std::string::npos;) v.replace(p, 3, " ");
+          return v;
+        };
+        if (f[6] != "-") r.dapp = unescape(f[6]);
+        if (f[7] != "-") r.sapp = unescape(f[7]);
       }
       // "in", "in_eth0", "in_virbr0!out_wlan0"
       const std::string dir = f.back();

@@ -54,4 +54,10 @@ if(CS_STATIC_RUNTIME)
   target_link_options(cachyos-setup PRIVATE -static-libstdc++ -static-libgcc)
 endif()
 
+option(CS_BUILD_TESTS "Build the unit and integration tests" ON)
+if(CS_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()
+
 install(TARGETS cachyos-setup RUNTIME DESTINATION bin)

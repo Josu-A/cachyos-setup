@@ -71,6 +71,33 @@ Extras compute_extras(const Repo& repo, const Host& h) {
   return e;
 }
 
+// How an extra is written in host.toml's `keep` (firewall rules by their key, as in ignore.toml).
+std::string keep_key(std::string_view kind, const std::string& name) {
+  if (kind == "firewall")
+    if (const auto r = parse_ufw_rule(name)) return r->key();
+  return name;
+}
+
+// Extras minus what this machine chose to keep: what still needs `review`.
+Extras pending(const Extras& e, const Host& h) {
+  const StrSet keep = to_set(h.keep);
+  auto drop = [&](Strings v, std::string_view kind) {
+    std::erase_if(v, [&](const std::string& n) { return keep.contains(keep_key(kind, n)); });
+    return v;
+  };
+  Extras p;
+  p.packages = drop(e.packages, "packages");
+  p.aur = drop(e.aur, "aur");
+  p.flatpak = drop(e.flatpak, "flatpak");
+  p.services = drop(e.services, "services");
+  p.user_services = drop(e.user_services, "user_services");
+  p.modified_etc = drop(e.modified_etc, "etc");
+  p.new_etc = drop(e.new_etc, "new_etc");
+  p.firewall = drop(e.firewall, "firewall");
+  p.appimage = drop(e.appimage, "appimage");
+  return p;
+}
+
 size_t count(const Extras& e) {
   return e.packages.size() + e.aur.size() + e.flatpak.size() + e.services.size() + e.user_services.size() +
          e.modified_etc.size() + e.new_etc.size() + e.firewall.size() + e.appimage.size();
@@ -124,6 +151,7 @@ int cmd_install(const Repo& repo, const InstallArgs& a) {
 
   Host h;
   h.exclude = previous ? previous->exclude : Strings{};
+  h.keep = previous ? previous->keep : Strings{};
   const bool use_ui = interactive() && !a.groups && !g_opt.yes;
 
   StrSet chosen;
@@ -214,13 +242,16 @@ int cmd_snapshot(const Repo& repo, const SnapshotArgs& a) {
   }
 
   const Extras e = compute_extras(repo, *h);
-  const bool changed = repo.save_extras(host, e);
+  repo.save_extras(host, e);
+  const Extras todo = pending(e, *h);
   if (!g_opt.quiet) {
-    if (e.empty())
-      msg::ok("everything on this machine is covered by its groups");
+    const size_t kept = count(e) - count(todo);
+    const std::string kept_note = kept ? std::format(" ({} kept on this machine)", kept) : "";
+    if (todo.empty())
+      msg::ok("everything on this machine is covered by its groups" + kept_note);
     else {
-      msg::step(std::format("{} item(s) outside this host's groups:", count(e)));
-      print_extras(e);
+      msg::step(std::format("{} item(s) outside this host's groups{}:", count(todo), kept_note));
+      print_extras(todo);
     }
   }
 
@@ -231,20 +262,23 @@ int cmd_snapshot(const Repo& repo, const SnapshotArgs& a) {
   }
   if (a.commit) git_commit(repo.root, paths, "chore(snapshot): " + host);
   if (a.push) git_sync_push(repo.root);
-  if (a.notify && changed && !e.empty() && have("notify-send"))
+  // Remind every week while anything is pending: the pacman-triggered snapshot records changes
+  // silently first, so "changed since last save" would almost never be true here.
+  if (a.notify && !todo.empty() && have("notify-send"))
     run({"notify-send", "-a", "cachyos-setup", "-i", "system-software-install", "cachyos-setup",
-         std::format("{} item(s) on {} aren't in any group yet. Run `cachyos-setup review`.", count(e), host)});
+         std::format("{} item(s) on {} aren't in any group yet. Run `cachyos-setup review`.", count(todo), host)});
   return 0;
 }
 
 // ---- review ---------------------------------------------------------------
 int cmd_review(const Repo& repo, bool commit) {
   const std::string host = hostname();
-  const Host h = require_host(repo, host);
-  const Extras e = compute_extras(repo, h);
+  Host h = require_host(repo, host);
+  const Extras all = compute_extras(repo, h);
+  const Extras e = pending(all, h);
   if (e.empty()) {
     msg::ok("nothing to review");
-    repo.save_extras(host, e);
+    repo.save_extras(host, all);
     return 0;
   }
   if (!interactive()) {
@@ -280,7 +314,7 @@ int cmd_review(const Repo& repo, bool commit) {
 
   const auto groups = repo.resolve(h.groups);
   StrSet uninstall;
-  size_t sorted_count = 0;
+  size_t sorted_count = 0, kept_count = 0;
   for (size_t i = 0; i < items.size(); ++i) {
     const auto& it = items[i];
     Strings opts;
@@ -324,7 +358,10 @@ int cmd_review(const Repo& repo, bool commit) {
       }
       ++sorted_count;
     } else if (p == groups.size()) {
-      // keep as a host extra: nothing to do
+      // Stays in extra.toml (so `sync` still reinstalls it); `keep` stops it being reported as pending.
+      h.keep.push_back(keep_key(it.kind, it.name));
+      msg::ok(it.name + " kept on this machine");
+      ++kept_count;
     } else if (p == groups.size() + 1) {
       std::string value = it.name;
       if (it.kind == "firewall")
@@ -343,10 +380,12 @@ int cmd_review(const Repo& repo, bool commit) {
     run(argv);
   }
 
+  if (kept_count) repo.save_host(host, h);
   const Repo fresh = Repo::load(repo.root);
   fresh.save_extras(host, compute_extras(fresh, h));
-  if (commit && sorted_count + uninstall.size() > 0)
-    git_commit(repo.root, {"config"}, std::format("chore(review): sort {} item(s) from {}", sorted_count, host));
+  if (commit && sorted_count + kept_count + uninstall.size() > 0)
+    git_commit(repo.root, {"config"},
+               std::format("chore(review): sort {} item(s) from {}", sorted_count + kept_count, host));
   msg::step("Review saved. Other machines pick group changes up with `cachyos-setup sync`.");
   return 0;
 }
@@ -394,11 +433,14 @@ int cmd_status(const Repo& repo) {
     msg::ok(std::format("all {} firewall rules are in place", want.ufw.size()));
   else
     msg::warn(std::format("{} firewall rule(s) not applied: {}", rules_missing.size(), join(rules_missing, "; ")));
-  const Extras e = compute_extras(repo, *h);
+  const Extras all = compute_extras(repo, *h);
+  const Extras e = pending(all, *h);
+  const size_t kept = count(all) - count(e);
+  const std::string kept_note = kept ? std::format(" ({} kept on this machine)", kept) : "";
   if (e.empty())
-    msg::ok("nothing outside the groups");
+    msg::ok("nothing outside the groups" + kept_note);
   else
-    msg::warn(std::format("{} item(s) outside the groups (run `{} review`)", count(e), kBinName));
+    msg::warn(std::format("{} item(s) outside the groups (run `{} review`){}", count(e), kBinName, kept_note));
   return 0;
 }
 

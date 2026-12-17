@@ -160,18 +160,23 @@ std::optional<Host> Repo::load_host(const std::string& host) const {
   const fs::path f = host_dir(host) / "host.toml";
   if (!fs::exists(f)) return std::nullopt;
   const auto t = parse(f);
-  return Host{arr(t, "groups"), arr(t, "exclude")};
+  return Host{arr(t, "groups"), arr(t, "exclude"), arr(t, "keep")};
 }
 
 void Repo::save_host(const std::string& host, const Host& h) const {
   if (g_opt.dry_run) return;
-  Strings groups = h.groups, exclude = h.exclude;
+  Strings groups = h.groups, exclude = h.exclude, keep = h.keep;
   std::ranges::sort(groups);
   std::ranges::sort(exclude);
-  write_file(host_dir(host) / "host.toml",
-             "# Groups chosen for this machine. Edit with `cachyos-setup add-group/remove-group`.\n" +
-                 toml_array("groups", groups) + "\n# Packages unticked in the installer.\n" +
-                 toml_array("exclude", exclude));
+  std::ranges::sort(keep);
+  keep.erase(std::ranges::unique(keep).begin(), keep.end());
+  std::string text = "# Groups chosen for this machine. Edit with `cachyos-setup add-group/remove-group`.\n" +
+                     toml_array("groups", groups) + "\n# Packages unticked in the installer.\n" +
+                     toml_array("exclude", exclude);
+  if (!keep.empty())
+    text += "\n# Extras kept on this machine only (`review` → Keep): no longer reported as pending.\n" +
+            toml_array("keep", keep);
+  write_file(host_dir(host) / "host.toml", text);
 }
 
 Extras Repo::load_extras(const std::string& host) const {

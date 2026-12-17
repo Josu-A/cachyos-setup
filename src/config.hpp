@@ -57,6 +57,7 @@ struct Group {
 struct Host {
   Strings groups;
   Strings exclude;  // packages unticked in the installer
+  Strings keep;     // extras kept on this machine only: still in extra.toml, no longer pending review
 };
 
 // What a machine has outside its groups (config/hosts/<host>/extra.toml).

@@ -132,6 +132,15 @@ TEST_CASE("values with quotes and backslashes are escaped") {
   CHECK(std::ranges::find(arr, R"(C:\path)") != arr.end());
 }
 
+TEST_CASE("escaped values already in the array are found, and items after them still insert") {
+  // The scanner must skip \" and \\ inside strings: otherwise the quote ends the item early.
+  File f("ufw = [\n  \"allow 80/tcp comment 'web \\\"site\\\"'\", \"allow 90 comment 'a\\\\b'\",\n]\n");
+  CHECK_FALSE(f.add("ufw", "allow 80/tcp comment 'web \"site\"'"));
+  CHECK_FALSE(f.add("ufw", R"(allow 90 comment 'a\b')"));
+  CHECK(f.add("ufw", "deny 23"));
+  CHECK(f.array("ufw") == Strings{"allow 80/tcp comment 'web \"site\"'", R"(allow 90 comment 'a\b')", "deny 23"});
+}
+
 TEST_CASE("does nothing in dry-run mode") {
   test::OptGuard g;
   const std::string text = "packages = [\n  \"a\",\n]\n";

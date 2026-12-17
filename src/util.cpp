@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdlib>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <print>
@@ -296,8 +297,19 @@ bool confirm(std::string_view question, bool def) {
 std::string toml_quote(std::string_view v) {
   std::string s = "\"";
   for (char c : v) {
-    if (c == '"' || c == '\\') s += '\\';
-    s += c;
+    switch (c) {
+      case '"': s += "\\\""; break;
+      case '\\': s += "\\\\"; break;
+      case '\n': s += "\\n"; break;
+      case '\r': s += "\\r"; break;
+      case '\t': s += "\\t"; break;
+      default:
+        // Other control characters aren't allowed raw in a TOML string.
+        if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f)
+          s += std::format("\\u{:04X}", static_cast<unsigned char>(c));
+        else
+          s += c;
+    }
   }
   return s + "\"";
 }

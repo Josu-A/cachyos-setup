@@ -61,6 +61,16 @@ TEST_CASE("toml_quote escapes quotes and backslashes so toml++ reads the value b
   }
 }
 
+TEST_CASE("toml_quote escapes control characters, which TOML forbids raw in a string") {
+  CHECK(toml_quote("a\nb") == "\"a\\nb\"");
+  CHECK(toml_quote("\x01") == "\"\\u0001\"");
+  for (const std::string& v : Strings{"new\nline", "cr\rlf", "tab\there", "bell\x07", "del\x7f"}) {
+    CAPTURE(v);
+    const auto t = test::parse_toml("k = " + toml_quote(v) + "\n");
+    CHECK(t["k"].value<std::string>() == v);
+  }
+}
+
 TEST_CASE("toml_array writes one item per line - or [] when empty") {
   CHECK(toml_array("k", {}) == "k = []\n");
   CHECK(toml_array("k", {"a", "b"}) == "k = [\n  \"a\",\n  \"b\",\n]\n");

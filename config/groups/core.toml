@@ -92,3 +92,15 @@ run = "ufw --force enable"
 name = "set up rclone for Nextcloud (manual)"
 unless = "test -s \"$HOME/.config/rclone/rclone.conf\""
 run = "echo 'Run: rclone config -> new remote named nextcloud, type webdav, vendor nextcloud. Then: systemctl --user restart rclone-nextcloud' >&2; exit 1"
+
+[[setup]]
+name = "show bootvine at boot instead of the Plymouth splash"
+root = true
+unless = "grep -q '^FONT=solar24x32' /etc/vconsole.conf && grep -qE '^HOOKS=.*sd-bootvine' /etc/mkinitcpio.conf && ! grep -qE '^HOOKS=.*\\bplymouth\\b' /etc/mkinitcpio.conf && grep -q 'plymouth.enable=0' /etc/default/grub"
+run = '''
+sed -i -E '/^GRUB_CMDLINE_LINUX_DEFAULT=/ { s/ ?\bsplash\b//; /plymouth\.enable=0/! s/"$/ plymouth.enable=0"/ }' /etc/default/grub
+sed -i -E '/^HOOKS=/ { s/ plymouth\b//; /sd-bootvine/! s/\bsystemd\b/systemd sd-bootvine/ }' /etc/mkinitcpio.conf
+if grep -q '^FONT=' /etc/vconsole.conf; then sed -i 's/^FONT=.*/FONT=solar24x32/' /etc/vconsole.conf; else echo 'FONT=solar24x32' >> /etc/vconsole.conf; fi
+mkinitcpio -P
+grub-mkconfig -o /boot/grub/grub.cfg
+'''

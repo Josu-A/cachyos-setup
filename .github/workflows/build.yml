@@ -25,6 +25,18 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build
+
+      # The binary refuses to run as root and the container runs as root, so the tests
+      # run as an unprivileged user. Nothing is uploaded or released unless they pass.
+      - name: Test
+        run: |
+          useradd -m tester
+          chown -R tester: .
+          runuser -u tester -- ctest --test-dir build --output-on-failure
+          if ./build/cachyos-setup detect; then echo "::error::the binary ran as root"; exit 1; fi
+
+      - name: Check the binary
+        run: |
           strip build/cachyos-setup
           ./build/cachyos-setup --version
           # must run on a fresh CachyOS: only glibc may be linked dynamically

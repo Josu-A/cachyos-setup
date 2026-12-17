@@ -116,5 +116,8 @@ hardware-specific ones such as GPU drivers, microcode and the bootloader).
 cmake -S . -B build -G Ninja && cmake --build build
 ```
 
-C++23, toml++, CLI11 and FTXUI (fetched automatically). Pushing a `v*` tag makes GitHub Actions
-publish the binary as a release asset.
+C++23, toml++, CLI11 and FTXUI (fetched automatically). `ctest --test-dir build` runs the unit tests
+(`tests/test_*.cpp`, doctest) and the integration tests, which run the binary against throwaway repos and
+a throwaway `HOME`; run them as your user, not root. CI runs them before uploading the binary.
+
+Pushing a `v*` tag makes GitHub Actions publish the binary as a release asset.

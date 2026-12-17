@@ -24,6 +24,13 @@ struct SnapshotArgs {
   bool notify = false;
 };
 
+// How an extra is written in host.toml's `keep` (firewall rules by their key, as in ignore.toml).
+std::string keep_key(std::string_view kind, const std::string& name);
+// Extras minus what this machine chose to keep: what still needs `review`.
+Extras pending(const Extras& e, const Host& h);
+// Number of items in all lists.
+size_t count(const Extras& e);
+
 int cmd_install(const Repo& repo, const InstallArgs& a);
 int cmd_sync(const fs::path& root, const SyncArgs& a);
 int cmd_snapshot(const Repo& repo, const SnapshotArgs& a);

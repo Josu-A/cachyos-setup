@@ -71,38 +71,6 @@ Extras compute_extras(const Repo& repo, const Host& h) {
   return e;
 }
 
-// How an extra is written in host.toml's `keep` (firewall rules by their key, as in ignore.toml).
-std::string keep_key(std::string_view kind, const std::string& name) {
-  if (kind == "firewall")
-    if (const auto r = parse_ufw_rule(name)) return r->key();
-  return name;
-}
-
-// Extras minus what this machine chose to keep: what still needs `review`.
-Extras pending(const Extras& e, const Host& h) {
-  const StrSet keep = to_set(h.keep);
-  auto drop = [&](Strings v, std::string_view kind) {
-    std::erase_if(v, [&](const std::string& n) { return keep.contains(keep_key(kind, n)); });
-    return v;
-  };
-  Extras p;
-  p.packages = drop(e.packages, "packages");
-  p.aur = drop(e.aur, "aur");
-  p.flatpak = drop(e.flatpak, "flatpak");
-  p.services = drop(e.services, "services");
-  p.user_services = drop(e.user_services, "user_services");
-  p.modified_etc = drop(e.modified_etc, "etc");
-  p.new_etc = drop(e.new_etc, "new_etc");
-  p.firewall = drop(e.firewall, "firewall");
-  p.appimage = drop(e.appimage, "appimage");
-  return p;
-}
-
-size_t count(const Extras& e) {
-  return e.packages.size() + e.aur.size() + e.flatpak.size() + e.services.size() + e.user_services.size() +
-         e.modified_etc.size() + e.new_etc.size() + e.firewall.size() + e.appimage.size();
-}
-
 void print_extras(const Extras& e) {
   auto show = [](std::string_view label, const Strings& v) {
     if (v.empty()) return;
@@ -137,6 +105,39 @@ std::vector<ui::GroupChoice> group_choices(const Repo& repo, const Hardware& hw,
 }
 
 }  // namespace
+
+// ---- extras pending review -----------------------------------------------
+// How an extra is written in host.toml's `keep` (firewall rules by their key, as in ignore.toml).
+std::string keep_key(std::string_view kind, const std::string& name) {
+  if (kind == "firewall")
+    if (const auto r = parse_ufw_rule(name)) return r->key();
+  return name;
+}
+
+// Extras minus what this machine chose to keep: what still needs `review`.
+Extras pending(const Extras& e, const Host& h) {
+  const StrSet keep = to_set(h.keep);
+  auto drop = [&](Strings v, std::string_view kind) {
+    std::erase_if(v, [&](const std::string& n) { return keep.contains(keep_key(kind, n)); });
+    return v;
+  };
+  Extras p;
+  p.packages = drop(e.packages, "packages");
+  p.aur = drop(e.aur, "aur");
+  p.flatpak = drop(e.flatpak, "flatpak");
+  p.services = drop(e.services, "services");
+  p.user_services = drop(e.user_services, "user_services");
+  p.modified_etc = drop(e.modified_etc, "etc");
+  p.new_etc = drop(e.new_etc, "new_etc");
+  p.firewall = drop(e.firewall, "firewall");
+  p.appimage = drop(e.appimage, "appimage");
+  return p;
+}
+
+size_t count(const Extras& e) {
+  return e.packages.size() + e.aur.size() + e.flatpak.size() + e.services.size() + e.user_services.size() +
+         e.modified_etc.size() + e.new_etc.size() + e.firewall.size() + e.appimage.size();
+}
 
 // ---- install --------------------------------------------------------------
 int cmd_install(const Repo& repo, const InstallArgs& a) {

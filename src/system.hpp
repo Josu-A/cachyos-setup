@@ -12,7 +12,8 @@ struct Hardware {
   std::string summary() const;
 };
 
-Hardware detect_hardware();
+// Reads DMI, power-supply and PCI facts under `root` (normally /).
+Hardware detect_hardware(const fs::path& root = "/");
 // True when the group should be pre-ticked; `why` gets a short reason.
 bool detect_matches(const Detect& d, const Hardware& hw, std::string* why);
 
@@ -34,6 +35,7 @@ Strings appimage_files();              // *.AppImage file names there
 bool appimage_matches(const std::string& pattern, const std::string& file);  // case-insensitive glob
 Strings unowned_etc_files();           // readable files in /etc that no package owns
 Strings modified_backup_files();  // pacman -Qii "MODIFIED" entries
+Strings parse_modified_backup_files(std::string_view pacman_qii);  // the same, from pacman -Qii output
 
 // Snapper pre/post pair around a change. No-op without snapper's root config.
 class SnapperGuard {

@@ -32,8 +32,12 @@ std::optional<UfwRule> parse_ufw_rule(const std::string& text);
 std::optional<std::pair<std::string, std::string>> ufw_default_policy(const std::string& text);
 // Current value of a key in /etc/default/ufw.
 std::string ufw_default_value(const std::string& key);
+// Value of a key in the text of an /etc/default/ufw style file ("" when absent).
+std::string ufw_default_value_in(std::string_view text, const std::string& key);
 
 // Rules ufw has stored (/etc/ufw/user.rules + user6.rules), IPv4/IPv6 duplicates merged.
 std::vector<UfwRule> machine_ufw_rules();
+// The same, from the texts of those files.
+std::vector<UfwRule> parse_ufw_user_rules(const Strings& texts);
 
 }  // namespace cs

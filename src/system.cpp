@@ -30,18 +30,19 @@ std::string Hardware::summary() const {
                      gpu_vendors.empty() ? "none" : join(gpu_vendors, "+"), discrete_gpu ? " (discrete)" : "");
 }
 
-Hardware detect_hardware() {
+Hardware detect_hardware(const fs::path& root) {
   Hardware hw;
-  hw.board = sysfs("/sys/class/dmi/id/board_name");
+  const fs::path sys = root / "sys";
+  hw.board = sysfs(sys / "class/dmi/id/board_name");
 
   bool battery = false;
   std::error_code ec;
-  for (const auto& e : fs::directory_iterator("/sys/class/power_supply", ec))
+  for (const auto& e : fs::directory_iterator(sys / "class/power_supply", ec))
     if (sysfs(e.path() / "type") == "Battery") battery = true;
 
   int chassis = 0;
   try {
-    chassis = std::stoi(sysfs("/sys/class/dmi/id/chassis_type"));
+    chassis = std::stoi(sysfs(sys / "class/dmi/id/chassis_type"));
   } catch (...) {
   }
   static const std::set<int> laptops = {8, 9, 10, 11, 14, 30, 31, 32};
@@ -54,7 +55,7 @@ Hardware detect_hardware() {
     hw.chassis = "other";
 
   StrSet vendors;
-  for (const auto& e : fs::directory_iterator("/sys/bus/pci/devices", ec)) {
+  for (const auto& e : fs::directory_iterator(sys / "bus/pci/devices", ec)) {
     if (!sysfs(e.path() / "class").starts_with("0x03")) continue;  // display controller
     const std::string vendor = sysfs(e.path() / "vendor");
     const std::string device = sysfs(e.path() / "device");
@@ -226,10 +227,12 @@ Strings unowned_etc_files() {
   return out;
 }
 
-Strings modified_backup_files() {
+Strings modified_backup_files() { return parse_modified_backup_files(capture({"pacman", "-Qii"}).out); }
+
+Strings parse_modified_backup_files(std::string_view pacman_qii) {
   Strings out;
   // pacman 7: "Backup Files    : /etc/pacman.conf [modified]" plus indented continuation lines.
-  for (const auto& l : split_lines(capture({"pacman", "-Qii"}).out)) {
+  for (const auto& l : split_lines(pacman_qii)) {
     const std::string t = trim(l);
     if (!t.ends_with("[modified]")) continue;
     const auto words = split_ws(t);

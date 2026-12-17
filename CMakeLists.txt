@@ -30,8 +30,8 @@ FetchContent_Declare(ftxui
 
 FetchContent_MakeAvailable(tomlplusplus CLI11 ftxui)
 
-add_executable(cachyos-setup
-  src/main.cpp
+# Everything but main() lives in a static library shared by the binary and the tests.
+add_library(cachyos-setup-core STATIC
   src/util.cpp
   src/config.cpp
   src/system.cpp
@@ -39,13 +39,16 @@ add_executable(cachyos-setup
   src/ui.cpp
   src/apply.cpp
   src/commands.cpp)
+target_include_directories(cachyos-setup-core PUBLIC src)
+target_compile_options(cachyos-setup-core PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(cachyos-setup-core PUBLIC
+  tomlplusplus::tomlplusplus
+  ftxui::component ftxui::dom ftxui::screen)
 
+add_executable(cachyos-setup src/main.cpp)
 target_compile_definitions(cachyos-setup PRIVATE CS_VERSION="${PROJECT_VERSION}")
 target_compile_options(cachyos-setup PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(cachyos-setup PRIVATE
-  tomlplusplus::tomlplusplus
-  CLI11::CLI11
-  ftxui::component ftxui::dom ftxui::screen)
+target_link_libraries(cachyos-setup PRIVATE cachyos-setup-core CLI11::CLI11)
 
 if(CS_STATIC_RUNTIME)
   target_link_options(cachyos-setup PRIVATE -static-libstdc++ -static-libgcc)

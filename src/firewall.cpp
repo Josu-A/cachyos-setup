@@ -165,7 +165,11 @@ std::optional<std::pair<std::string, std::string>> ufw_default_policy(const std:
 }
 
 std::string ufw_default_value(const std::string& key) {
-  for (const auto& l : split_lines(read_file("/etc/default/ufw").value_or(""))) {
+  return ufw_default_value_in(read_file("/etc/default/ufw").value_or(""), key);
+}
+
+std::string ufw_default_value_in(std::string_view text, const std::string& key) {
+  for (const auto& l : split_lines(text)) {
     const std::string s = trim(l);
     if (!s.starts_with(key + "=")) continue;
     std::string v = s.substr(key.size() + 1);
@@ -176,10 +180,16 @@ std::string ufw_default_value(const std::string& key) {
 }
 
 std::vector<UfwRule> machine_ufw_rules() {
+  Strings texts;
+  for (const char* file : {"/etc/ufw/user.rules", "/etc/ufw/user6.rules"}) texts.push_back(read_file(file).value_or(""));
+  return parse_ufw_user_rules(texts);
+}
+
+std::vector<UfwRule> parse_ufw_user_rules(const Strings& texts) {
   std::vector<UfwRule> out;
   StrSet seen;
-  for (const char* file : {"/etc/ufw/user.rules", "/etc/ufw/user6.rules"}) {
-    for (const auto& line : split_lines(read_file(file).value_or(""))) {
+  for (const auto& text : texts) {
+    for (const auto& line : split_lines(text)) {
       static constexpr std::string_view tag = "### tuple ### ";
       if (!line.starts_with(tag)) continue;
       Strings f = split_ws(std::string_view(line).substr(tag.size()));

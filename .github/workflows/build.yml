@@ -32,7 +32,7 @@ jobs:
         run: |
           useradd -m tester
           chown -R tester: .
-          runuser -u tester -- ctest --test-dir build --output-on-failure
+          runuser -u tester -- ctest --test-dir build --output-on-failure --no-tests=error
           if ./build/cachyos-setup detect; then echo "::error::the binary ran as root"; exit 1; fi
 
       - name: Check the binary

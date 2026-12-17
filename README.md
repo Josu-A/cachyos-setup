@@ -46,7 +46,7 @@ checklists and confirmations.
 - `cachyos-setup-snapshot.path` watches pacman's database. After each install or removal it
   rewrites `config/hosts/<host>/extra.toml` and commits it locally.
 - `cachyos-setup-weekly.timer` also runs `chezmoi re-add`, pushes, and sends a desktop notification
-  when something needs `review`.
+  every week while something needs `review`.
 
 Nothing is installed on other machines until you run `sync` there.
 
@@ -102,6 +102,10 @@ mentions (read from `/etc/ufw/user.rules`); `review` can add those to a group.
 
 `snapshot` also reports AppImages in `~/Applications` that no group describes, and files in `/etc`
 that no package owns (your own units, drop-in configs). `review` adds them to a group.
+
+Choosing **Keep on this machine only** in `review` adds the item to `keep` in `host.toml`: it stays in
+`extra.toml` (so `sync` still reinstalls it) but is no longer reported as pending. Delete it from `keep`
+to have it reviewed again.
 
 `config/ignore.toml` lists packages, AppImages, services, `/etc` files and firewall rules that are never reported (installer and
 hardware-specific ones such as GPU drivers, microcode and the bootloader).

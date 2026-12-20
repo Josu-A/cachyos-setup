@@ -30,6 +30,7 @@ x-scheme-handler/jetbrains=jetbrainsd.desktop
 x-scheme-handler/mailto=eu.betterbird.Betterbird.desktop;userapp-Thunderbird-O2WYR3.desktop;
 x-scheme-handler/mid=userapp-Thunderbird-O2WYR3.desktop;
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-SFW0R3.desktop;
+x-scheme-handler/unityhub=unityhub.desktop;
 
 [Default Applications]
 application/json=nvim.desktop;
@@ -67,3 +68,4 @@ x-scheme-handler/jetbrains=jetbrainsd.desktop
 x-scheme-handler/mailto=eu.betterbird.Betterbird.desktop;
 x-scheme-handler/mid=userapp-Thunderbird-O2WYR3.desktop
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-SFW0R3.desktop
+x-scheme-handler/unityhub=unityhub.desktop

@@ -6,7 +6,10 @@ packages = []
 aur = []
 flatpak = []
 
-services = []
+services = [
+  "logrotate.timer",
+  "man-db.timer",
+]
 user_services = []
 
 modified_etc = []
